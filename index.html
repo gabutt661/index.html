@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maaf Ya</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Poppins', Arial, sans-serif;
+    background: linear-gradient(135deg, #ff9ecf 0%, #ff6bb5 50%, #ff8ac4 100%);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.25) 0%, transparent 50%),
+                radial-gradient(circle at 70% 80%, rgba(255,255,255,0.2) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.bg-decoration {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.35;
+}
+
+.dec1 { width: 480px; height: 480px; background: #fff; top: -200px; left: -200px; }
+.dec2 { width: 380px; height: 380px; background: #ffd6ec; bottom: -140px; right: -140px; }
+.dec3 { width: 320px; height: 320px; background: #ffccdd; top: 30%; right: 10%; }
+
+#btn {
+    padding: 22px 52px;
+    border: none;
+    border-radius: 999px;
+    background: white;
+    color: #ff4d94;
+    font-size: 26px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 12px 35px rgba(255, 77, 148, 0.35);
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+    z-index: 10;
+}
+
+#btn::after {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 40px; height: 200%;
+    background: rgba(255,255,255,0.5);
+    transform: rotate(30deg);
+    animation: shine 3s infinite;
+}
+
+#btn:hover { transform: scale(1.08) translateY(-4px); }
+
+@keyframes shine {
+    0% { transform: translateX(-150%) rotate(30deg); }
+    100% { transform: translateX(400%) rotate(30deg); }
+}
+
+/* Bubble */
+.bubble {
+    position: absolute;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 3px solid #ffb3c6;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 6px 20px rgba(255, 77, 148, 0.2);
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    font-weight: 600;
+    color: #ff4d94;
+    animation: floatUp linear forwards;
+    z-index: 5;
+}
+
+@keyframes floatUp {
+    0%   { opacity: 0; transform: translateY(50px) scale(0.7); }
+    10%  { opacity: 1; transform: translateY(0) scale(1); }
+    90%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-135vh) scale(0.9); }
+}
+
+/* Sparkle */
+.spark {
+    position: fixed;
+    font-size: 24px;
+    pointer-events: none;
+    animation: sparkleAnim 0.75s forwards;
+    z-index: 10;
+}
+
+@keyframes sparkleAnim {
+    0%   { transform: scale(0.6); opacity: 1; }
+    100% { transform: scale(1.6) translate(var(--x), var(--y)); opacity: 0; }
+}
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap">
+</head>
+
+<body>
+
+<div class="bg-decoration dec1"></div>
+<div class="bg-decoration dec2"></div>
+<div class="bg-decoration dec3"></div>
+
+<button id="btn">Pencet Aja Dulu</button>
+
+<audio id="bgMusic" loop>
+    <source src="https://assets.mixkit.co/music/preview/296/296-preview.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const btn = document.getElementById("btn");
+const music = document.getElementById("bgMusic");
+let started = false;
+let activeBubbles = [];
+const MAX_BUBBLES = 85;
+
+const texts = [
+    "maaf ya", "maaf banget", "maaf nyakk", "maaf ya 😔", "maaf banget ya",
+    "maaf nih", "maaf ya guys", "maaf banyak", "maaf ya semua", "maaf 🙏",
+    "maaf atas kejadiannya", "maaf kalau ganggu", "maaf ya temen", "maaf banget nih",
+    "maaf atas kesalahanku", "maaf ya, aku salah", "maaf kalau tersinggung",
+    "maaf banyak-banyak", "maaf ya teman", "maaf nih guys", "maaf ya kalo gw banyakk salahnya 🙏",
+    "maaf atas kelakuan gue", "maaf meyyy😓", "maaf ya, jangan marah",
+    "maaf atas kejadian tadi", "maaf nyak klo gw gajelass😦", "maaf nih, salah gue"
+];
+
+function createBubble(isInitial = false) {
+    if (activeBubbles.length >= MAX_BUBBLES) return;
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.innerHTML = texts[Math.floor(Math.random() * texts.length)];
+
+    const duration = 4.8 + Math.random() * 4;
+
+    bubble.style.left = `${Math.random() * (window.innerWidth - 190)}px`;
+    
+    if (isInitial) {
+        bubble.style.top = `${Math.random() * (window.innerHeight * 0.88)}px`;
+    } else {
+        bubble.style.top = `${window.innerHeight + 40}px`;
+    }
+
+    bubble.style.fontSize = `${17 + Math.random() * 8}px`;
+    bubble.style.animationDuration = `${duration}s`;
+    bubble.style.opacity = 0.82 + Math.random() * 0.18;
+
+    bubble.addEventListener("click", () => {
+        const rect = bubble.getBoundingClientRect();
+        for (let i = 0; i < 8; i++) {
+            const spark = document.createElement("div");
+            spark.className = "spark";
+            spark.innerHTML = ["✨", "🫧", "🙏"][Math.floor(Math.random()*3)];
+            spark.style.left = `${rect.left + rect.width/2}px`;
+            spark.style.top  = `${rect.top + rect.height/2}px`;
+            
+            const x = (Math.random()-0.5) * 220;
+            const y = -70 - Math.random() * 140;
+            spark.style.setProperty('--x', `${x}px`);
+            spark.style.setProperty('--y', `${y}px`);
+
+            document.body.appendChild(spark);
+            setTimeout(() => spark.remove(), 750);
+        }
+        removeBubble(bubble);
+    });
+
+    document.body.appendChild(bubble);
+    activeBubbles.push(bubble);
+
+    setTimeout(() => {
+        removeBubble(bubble);
+    }, duration * 1000 + 50);
+}
+
+function removeBubble(bubble) {
+    const idx = activeBubbles.indexOf(bubble);
+    if (idx > -1) {
+        activeBubbles.splice(idx, 1);
+        bubble.remove();
+    }
+    if (started) createBubble();
+}
+
+btn.addEventListener("click", () => {
+    if (started) return;
+    
+    started = true;
+    music.play().catch(() => {});
+    
+    btn.style.opacity = "0";
+    btn.style.transform = "scale(0.5)";
+    setTimeout(() => btn.remove(), 500);
+
+    // Initial full screen
+    for (let i = 0; i < 90; i++) {
+        setTimeout(() => createBubble(true), i * 4);
+    }
+
+    // Continuous flow
+    setInterval(() => {
+        if (started) createBubble();
+    }, 85);
+});
+</script>
+
+</body>
+</html>
